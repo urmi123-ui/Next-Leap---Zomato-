@@ -6,9 +6,56 @@ document.addEventListener('DOMContentLoaded', () => {
     initApp();
 });
 
-// State
-let locations = [];
-let cuisines = [];
+// State & Default Data
+const DEFAULT_LOCATIONS = [
+    "Banashankari", "Banaswadi", "Bannerghatta Road", "Basavanagudi", "Basaveshwara Nagar",
+    "Bellandur", "Bommanahalli", "Brigade Road", "Brookefield", "Btm",
+    "Central Bangalore", "Church Street", "City Market", "Commercial Street", "Cunningham Road",
+    "Cv Raman Nagar", "Domlur", "East Bangalore", "Ejipura", "Electronic City",
+    "Frazer Town", "Hbr Layout", "Hebbal", "Hennur", "Hosur Road",
+    "Hsr", "Indiranagar", "Infantry Road", "Itpl Main Road, Whitefield", "Jakkur",
+    "Jalahalli", "Jayanagar", "Jeevan Bhima Nagar", "Jp Nagar", "Kaggadasapura",
+    "Kalyan Nagar", "Kammanahalli", "Kanakapura Road", "Kengeri", "Koramangala",
+    "Koramangala 1St Block", "Koramangala 2Nd Block", "Koramangala 3Rd Block", "Koramangala 4Th Block", "Koramangala 5Th Block",
+    "Koramangala 6Th Block", "Koramangala 7Th Block", "Koramangala 8Th Block", "Kr Puram", "Kumaraswamy Layout",
+    "Langford Town", "Lavelle Road", "Magadi Road", "Majestic", "Malleshwaram",
+    "Marathahalli", "Mg Road", "Mysore Road", "Nagarbhavi", "Nagawara",
+    "New Bel Road", "North Bangalore", "Old Airport Road", "Old Madras Road", "Peenya",
+    "Race Course Road", "Rajajinagar", "Rajarajeshwari Nagar", "Rammurthy Nagar", "Residency Road",
+    "Richmond Road", "Rt Nagar", "Sadashiv Nagar", "Sahakara Nagar", "Sanjay Nagar",
+    "Sankey Road", "Sarjapur Road", "Seshadripuram", "Shanti Nagar", "Shivajinagar",
+    "South Bangalore", "St. Marks Road", "Thippasandra", "Ulsoor", "Uttarahalli",
+    "Varthur Main Road, Whitefield", "Vasanth Nagar", "Vijay Nagar", "West Bangalore", "Whitefield",
+    "Wilson Garden", "Yelahanka", "Yeshwantpur"
+];
+
+const DEFAULT_CUISINES = [
+    "Afghan", "Afghani", "African", "American", "Andhra",
+    "Arabian", "Asian", "Assamese", "Australian", "Awadhi",
+    "Bakery", "Bar Food", "Bbq", "Belgian", "Bengali",
+    "Beverages", "Bihari", "Biryani", "Bohri", "British",
+    "Bubble Tea", "Burger", "Burmese", "Cafe", "Cantonese",
+    "Charcoal Chicken", "Chettinad", "Chinese", "Coffee", "Continental",
+    "Desserts", "Drinks Only", "European", "Fast Food", "Finger Food",
+    "French", "German", "Goan", "Greek", "Grill",
+    "Gujarati", "Healthy Food", "Hot Dogs", "Hyderabadi", "Ice Cream",
+    "Indian", "Indonesian", "Iranian", "Italian", "Japanese",
+    "Jewish", "Juices", "Kashmiri", "Kebab", "Kerala",
+    "Konkan", "Korean", "Lebanese", "Lucknowi", "Maharashtrian",
+    "Malaysian", "Malwani", "Mangalorean", "Mediterranean", "Mexican",
+    "Middle Eastern", "Mithai", "Modern Indian", "Momos", "Mongolian",
+    "Mughlai", "Naga", "Nepalese", "North Eastern", "North Indian",
+    "Oriya", "Paan", "Pan Asian", "Parsi", "Pizza",
+    "Portuguese", "Rajasthani", "Raw Meats", "Roast Chicken", "Rolls",
+    "Russian", "Salad", "Sandwich", "Seafood", "Sindhi",
+    "Singaporean", "South American", "South Indian", "Spanish", "Sri Lankan",
+    "Steak", "Street Food", "Sushi", "Tamil", "Tea",
+    "Tex-Mex", "Thai", "Tibetan", "Turkish", "Vegan",
+    "Vietnamese", "Wraps"
+];
+
+let locations = [...DEFAULT_LOCATIONS];
+let cuisines = [...DEFAULT_CUISINES];
 
 // DOM Elements
 const locationSelect = document.getElementById('location');
@@ -29,8 +76,9 @@ const submitBtn = document.getElementById('submit-btn');
 
 // Image Map function mimicking Python server helper
 function getRestaurantImage(cuisines, name) {
-    const cuisinesLower = cuisines.map(c => c.toLowerCase());
-    const nameLower = name.toLowerCase();
+    const cuisinesList = Array.isArray(cuisines) ? cuisines : [cuisines || ''];
+    const cuisinesLower = cuisinesList.map(c => String(c).toLowerCase());
+    const nameLower = String(name || '').toLowerCase();
 
     if (cuisinesLower.some(c => c.includes('biryani')) || nameLower.includes('biryani')) {
         return "https://lh3.googleusercontent.com/aida-public/AB6AXuC4bGymiW8kqdTxzu3T_CU9pu7D5gqIF0Cgq5S-TpxF5xurvukJ_LU0Kav4IEAcKi55sHsVaB3O9IzjJgNW5g4iwXYwcv3grpYz3bC320qzkI2GE-Jg6IwOuYmFyNfevogdHszsOXxgcZ86KBW7KXVf2cUX8bbculcnPSCrN1RkbBS4Tm16vo4_FMlIk4u7yDPhYECqv6cekKdEWuMHyqgBqo3WlyBa96FCpQNdl-_lO47VsOOCxyye";
@@ -53,86 +101,105 @@ function getRestaurantImage(cuisines, name) {
     return "https://lh3.googleusercontent.com/aida-public/AB6AXuDvw3j7rQQ6gG4_yZ_bvSwA3JbTA5B0dN6Va-xHiu2MbUZsBsD6Pa3xfYXynZx-BcZ99O4hUV7rUs9FImjGSXi5Q3b4xJYJMdetQjeK0EmkJaU6aljUL7_xikWWExZnsXoQY-einT_ahqKgCIb2balfs19c5lH4uZznyIgpikdueTeUbqeHewsonede6gPw2QRWjgr3eRMzH_CkrE9S9C07tw8BodCz1bn9ebx6Miqh2XFZ95aam-WR";
 }
 
-// Initial Loading & Event Setup
-async function initApp() {
-    // Dynamic sliders labels
-    minRatingSlider.addEventListener('input', (e) => {
-        minRatingVal.textContent = parseFloat(e.target.value).toFixed(1);
-    });
-
-    topKSlider.addEventListener('input', (e) => {
-        topKVal.textContent = e.target.value;
-    });
-
-    // Populate selectors
-    await fetchMetadata();
-
-    // Form submission
-    prefsForm.addEventListener('submit', handleFormSubmit);
-}
-
-// Fetch lists from Backend
-async function fetchMetadata() {
-    try {
-        const [locRes, cuisRes] = await Promise.all([
-            fetch('/api/v1/metadata/locations'),
-            fetch('/api/v1/metadata/cuisines')
-        ]);
-
-        if (locRes.ok) {
-            locations = await locRes.json();
-            populateDropdown(locationSelect, locations, "Banashankari");
-        } else {
-            console.error("Failed to load locations");
-            useFallbackLocations();
-        }
-
-        if (cuisRes.ok) {
-            cuisines = await cuisRes.json();
-            populateDropdown(cuisineSelect, cuisines, "North Indian");
-        } else {
-            console.error("Failed to load cuisines");
-            useFallbackCuisines();
-        }
-    } catch (err) {
-        console.error("Error connecting to backend API: ", err);
-        useFallbackLocations();
-        useFallbackCuisines();
-    }
-}
-
-function useFallbackLocations() {
-    locations = ["Banashankari", "Jayanagar", "JP Nagar", "Indiranagar", "Koramangala",
-                 "Whitefield", "HSR Layout", "BTM Layout", "Marathahalli", "Electronic City"];
-    populateDropdown(locationSelect, locations, "Banashankari");
-}
-
-function useFallbackCuisines() {
-    cuisines = ["North Indian", "South Indian", "Chinese", "Continental", "Italian",
-                "Mughlai", "Biryani", "Street Food", "Cafe", "Desserts"];
-    populateDropdown(cuisineSelect, cuisines, "North Indian");
-}
-
-function populateDropdown(selectElement, list, defaultValue) {
-    // Keep first placeholder
-    const placeholder = selectElement.options[0];
+// Helper to populate select dropdowns safely
+function populateDropdown(selectElement, list, defaultValue, placeholderText = "Select...") {
+    if (!selectElement) return;
+    const previousSelected = selectElement.value;
     selectElement.innerHTML = '';
+
+    const placeholder = document.createElement('option');
+    placeholder.value = "";
+    placeholder.textContent = placeholderText;
+    placeholder.disabled = true;
+    if (!previousSelected && !defaultValue) {
+        placeholder.selected = true;
+    }
     selectElement.appendChild(placeholder);
 
     list.forEach(item => {
+        if (!item || item === "Unknown") return;
         const option = document.createElement('option');
         option.value = item;
         option.textContent = item;
-        if (item === defaultValue) {
+        if (previousSelected ? previousSelected === item : item === defaultValue) {
             option.selected = true;
         }
         selectElement.appendChild(option);
     });
 }
 
+// Initial Loading & Event Setup
+function initApp() {
+    // Sliders
+    if (minRatingSlider && minRatingVal) {
+        minRatingSlider.addEventListener('input', (e) => {
+            minRatingVal.textContent = parseFloat(e.target.value).toFixed(1);
+        });
+    }
+
+    if (topKSlider && topKVal) {
+        topKSlider.addEventListener('input', (e) => {
+            topKVal.textContent = e.target.value;
+        });
+    }
+
+    // Ensure dropdowns are fully populated immediately
+    if (locationSelect && locationSelect.options.length <= 1) {
+        populateDropdown(locationSelect, locations, "Banashankari", "Select location...");
+    }
+    if (cuisineSelect && cuisineSelect.options.length <= 1) {
+        populateDropdown(cuisineSelect, cuisines, "North Indian", "Select cuisine...");
+    }
+
+    // Attempt background metadata update (non-blocking)
+    fetchMetadata();
+
+    // Form submission
+    if (prefsForm) {
+        prefsForm.addEventListener('submit', handleFormSubmit);
+    }
+}
+
+// Fetch lists asynchronously without blocking interaction
+async function fetchMetadata() {
+    try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 4000);
+
+        const [locRes, cuisRes] = await Promise.all([
+            fetch('/api/v1/metadata/locations', { signal: controller.signal }).catch(() => null),
+            fetch('/api/v1/metadata/cuisines', { signal: controller.signal }).catch(() => null)
+        ]);
+        clearTimeout(timeoutId);
+
+        if (locRes && locRes.ok) {
+            const data = await locRes.json();
+            if (Array.isArray(data) && data.length > 0) {
+                locations = data.filter(d => d && d !== "Unknown");
+                populateDropdown(locationSelect, locations, locationSelect.value || "Banashankari", "Select location...");
+            }
+        }
+
+        if (cuisRes && cuisRes.ok) {
+            const data = await cuisRes.json();
+            if (Array.isArray(data) && data.length > 0) {
+                cuisines = data.filter(d => d && d !== "Unknown");
+                populateDropdown(cuisineSelect, cuisines, cuisineSelect.value || "North Indian", "Select cuisine...");
+            }
+        }
+    } catch (err) {
+        console.warn("Using built-in locations & cuisines:", err);
+    }
+}
+
 // Submitting Preferences
 async function handleFormSubmit(e) {
     e.preventDefault();
+
+    // Dismiss mobile keyboard if open
+    if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+    }
 
     const selectedLocation = locationSelect.value;
     const selectedCuisine = cuisineSelect.value;
@@ -171,6 +238,9 @@ async function handleFormSubmit(e) {
 
         const data = await res.json();
         renderResults(data);
+        if (window.innerWidth <= 768 && resultsSection && !resultsSection.classList.contains('hidden')) {
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     } catch (err) {
         showError(err.message);
     } finally {
